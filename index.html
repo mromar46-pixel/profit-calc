@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حاسبة الربح اليومي</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@700;800&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#0E0B08;color:#F7EFE6;font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;font-size:16px;line-height:1.6;padding:24px 16px}
+main{max-width:880px;margin:0 auto}h1{font-family:'Alexandria',Tahoma,sans-serif;margin:0 0 4px;font-size:28px}
+p.sub{color:#B8AB9D;margin:0 0 20px}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+button{font:inherit;font-weight:600;cursor:pointer;background:#17120D;color:#F7EFE6;border:1px solid #2E241B;border-radius:99px;padding:8px 16px}
+button[aria-pressed=true]{background:#FF6A1F;border-color:#FF6A1F;color:#140904}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.grid{grid-template-columns:1fr}}
+.box{background:#17120D;border:1px solid #2E241B;border-radius:18px;padding:18px}
+label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0 4px;color:#B8AB9D}
+.row{border-bottom:1px dashed #2E241B;padding-bottom:6px}
+input[type=range]{width:100%;direction:ltr;accent-color:#FF6A1F;height:28px}
+input[type=number]{width:96px;background:#1F1812;color:#F7EFE6;border:1px solid #2E241B;border-radius:8px;padding:6px 8px;font:inherit;font-weight:600;direction:ltr;text-align:right}
+.big{font-family:'Alexandria',Tahoma,sans-serif;font-size:40px;font-weight:800}
+.msg{background:#0F2A1D;border:1px solid #1F4A34;border-radius:16px;padding:16px;margin-top:14px;white-space:pre-line}
+.good{color:#4ADE80}.bad{color:#FF6A5C}.note{color:#B8AB9D;font-size:13px;margin-top:16px}
+</style></head><body><main>
+<h1>حاسبة الربح اليومي</h1>
+<p class="sub">اختار العرض، وغيّر الأرقام بأرقامك. كل المبالغ بالجنيه المصري.</p>
+<div class="presets">
+<button data-p="300,150,0">نضارة بـ 300</button>
+<button data-p="550,300,0" aria-pressed="true">نضارتين بـ 550</button>
+<button data-p="1000,600,100">4 نضارات بـ 1000</button>
+</div>
+<div class="grid">
+<section class="box">
+<div class="row"><label for="price">سعر الأوردر<input id="price" type="number" min="0" max="2000" value="550"></label><input id="price_r" type="range" min="0" max="2000" step="10" value="550" aria-label="سعر الأوردر"></div>
+<div class="row"><label for="cost">تكلفة البضاعة<input id="cost" type="number" min="0" max="1500" value="300"></label><input id="cost_r" type="range" min="0" max="1500" step="10" value="300" aria-label="تكلفة البضاعة"></div>
+<div class="row"><label for="ship">تكلفة الشحن<input id="ship" type="number" min="0" max="200" value="0"></label><input id="ship_r" type="range" min="0" max="200" step="5" value="0" aria-label="تكلفة الشحن"></div>
+<div class="row"><label for="cpa">تكلفة الأوردر في الإعلان<input id="cpa" type="number" min="0" max="500" value="150"></label><input id="cpa_r" type="range" min="0" max="500" step="5" value="150" aria-label="تكلفة الأوردر في الإعلان"></div>
+<div class="row"><label for="n">عدد الأوردرات في اليوم<input id="n" type="number" min="0" max="300" value="20"></label><input id="n_r" type="range" min="0" max="300" step="1" value="20" aria-label="عدد الأوردرات في اليوم"></div>
+<div class="row"><label for="d">نسبة التسليم %<input id="d" type="number" min="1" max="100" value="80"></label><input id="d_r" type="range" min="1" max="100" step="1" value="80" aria-label="نسبة التسليم %"></div>
+<div class="row"><label for="ret">تكلفة المرتجع<input id="ret" type="number" min="0" max="200" value="100"></label><input id="ret_r" type="range" min="0" max="200" step="5" value="100" aria-label="تكلفة المرتجع"></div>
+</section>
+<section class="box" aria-live="polite">
+<div style="color:#B8AB9D">الربح التقديري في اليوم</div>
+<div class="big" id="day"></div>
+<div id="per"></div>
+<div class="msg" id="msg"></div>
+</section>
+</div>
+<p class="note">تقدير وليس رقم محاسبي: محسوب بضريبة إعلانات 14%، ومن غير المرتبات والمصاريف الثابتة. القيم الموجودة أمثلة.</p>
+</main>
+<script>
+const $=i=>document.getElementById(i),f=x=>Math.round(x).toLocaleString('en-US');
+function run(){
+ const v=k=>Math.max(0,+$(k).value||0);
+ const d=Math.min(100,Math.max(1,v('d')))/100,n=v('n');
+ const per=v('price')-v('cost')-v('ship')-(v('cpa')*1.14/d+(1-d)/d*v('ret'));
+ const day=per*n*d,spend=n*v('cpa')*1.14;
+ $('day').textContent=(day<0?'خسارة ':'')+f(Math.abs(day))+' ج.م';
+ $('day').className='big '+(day<0?'bad':'good');
+ $('per').textContent='في الأوردر المستلم: '+(per<0?'خسارة ':'ربح ')+f(Math.abs(per))+' ج.م';
+ $('msg').textContent='رسالة واتساب (نموذج)\nالصرف بالضريبة: '+f(spend)+' ج.م\nالطلبات: '+f(n)+'\nالمبيعات: '+f(n*v('price'))+' ج.م\n'+(day<0?'الخسارة':'الربح')+' التقديري: '+f(Math.abs(day))+' ج.م';
+}
+document.querySelectorAll('input').forEach(i=>i.addEventListener('input',()=>{const id=i.id.replace('_r','');if(i.type==='range')$(id).value=i.value;else $(id+'_r').value=i.value;document.querySelectorAll('[data-p]').forEach(b=>b.removeAttribute('aria-pressed'));run()}));
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const [p,c,s]=b.dataset.p.split(',');$('price').value=p;$('cost').value=c;$('ship').value=s;['price','cost','ship'].forEach(k=>$(k+'_r').value=$(k).value);document.querySelectorAll('[data-p]').forEach(x=>x.removeAttribute('aria-pressed'));b.setAttribute('aria-pressed','true');run()});
+run();
+</script></body></html>
